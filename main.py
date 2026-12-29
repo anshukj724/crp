@@ -5,7 +5,7 @@ from typing import Literal
 import joblib
 import pandas as pd
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, model_validator
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -65,5 +65,18 @@ def predict(data: LoanApplication):
     }
 
 
-# The web interface (static/index.html, script.js, style.css). Keep this LAST.
-app.mount("/", StaticFiles(directory=BASE_DIR / "static", html=True), name="static")
+# Serve only the interface assets from the repository root.
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(BASE_DIR / "index.html")
+
+
+@app.get("/style.css", include_in_schema=False)
+def stylesheet():
+    return FileResponse(BASE_DIR / "style.css", media_type="text/css")
+
+
+@app.get("/script.js", include_in_schema=False)
+def javascript():
+    return FileResponse(BASE_DIR / "script.js", media_type="text/javascript")
+
